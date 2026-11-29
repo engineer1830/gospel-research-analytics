@@ -47,10 +47,15 @@ analyzeConferenceButton
 
 async function analyzeConference() {
 
-  console.log(
-    "Start scroll:",
-    window.scrollY
-  );
+  conferenceResults.innerHTML = "";
+  speakerAnalytics.innerHTML = "";
+  decadeAnalytics.innerHTML = "";
+  insightResults.innerHTML = "";
+  studyCompanion.innerHTML = "";
+  studyCompanionReading.innerHTML = "";
+  conferenceCompanion.innerHTML = "";
+  activeConferenceFilter.innerHTML = "";
+  resultsSummary.innerHTML = "";
 
   const conferenceId = `${conferenceYear.value}-${conferenceMonth.value}`;
 
@@ -306,6 +311,8 @@ async function analyzeConference() {
       </ul>
   </div>`;
 
+  
+
   console.log(
     "After render scroll:",
     window.scrollY
@@ -341,9 +348,15 @@ async function analyzeConference() {
           }
 
           conferenceExplorerReading.innerHTML = `
-          <div class="companion-reading-card">
+          <div class="companion-reading-heading">
 
-            <h3>Recommended Reading</h3>
+          <div class="reading-header">
+
+          <h3>Recommended Reading</h3>
+
+          <button id="clearExplorerReading" class="clear-reading">Clear Reading</button>
+          </div>
+
             <h4>${fullTalk.content.title}</h4>
             <p><strong>${fullTalk.content.speaker}</strong></p>
 
@@ -355,10 +368,18 @@ async function analyzeConference() {
               .join("")}
           </div>
         `;
+          
+          document
+            .querySelector("#clearExplorerReading")
+            ?.addEventListener(
+              "click",
+              () => {
+                conferenceExplorerReading.innerHTML = "";
+              }
+          );
         }
-      );
-    });
-  
+      );      
+    });  
 }
 
 function sortTalks(talks) {
@@ -993,9 +1014,7 @@ function renderStudyCompanion(talks) {
         }
 
         const normalizedWord = normalizationMap[word] || word;
-
         wordCounts[normalizedWord] = (wordCounts[normalizedWord] || 0) + 1;
-
       });
     });
   });
@@ -1019,9 +1038,7 @@ function renderStudyCompanion(talks) {
   studyCompanion.innerHTML = `
     <div class="study-companion-card">
 
-      <h3>
-        Study Companion
-      </h3>
+      <h3>Study Companion</h3>
 
       <div class="companion-grid">
 
@@ -1123,9 +1140,7 @@ function renderStudyCompanion(talks) {
               Showing:
               <strong>${conferenceDate}</strong>
     
-              <button id="clearConferenceFilter">
-                Clear Filter
-              </button>
+              <button id="clearConferenceFilter">Clear Filter</button>
             </p>
           `;
 
@@ -1150,9 +1165,7 @@ function renderStudyCompanion(talks) {
         let fullTalk;
 
         if (talkCache[talkId]) {
-
           fullTalk = talkCache[talkId];
-
         }
         else {
 
@@ -1163,7 +1176,6 @@ function renderStudyCompanion(talks) {
 
           fullTalk = await response.json();
           talkCache[talkId] = fullTalk;
-
         }
 
         console.log(
@@ -1207,34 +1219,16 @@ function renderStudyCompanion(talks) {
 
 function renderConferenceCompanion(talks, conferenceName, searchTopic
 ) {
-
-
   if (!talks.length) {
-
     conferenceCompanion.innerHTML = "";
-
     return;
-
   }
 
-  const speakerCount =
-    new Set(
-      talks.map(
-        talk => talk.speaker
-      )
-    ).size;
-
-  const matchCount =
-    talks.reduce(
-      (total, talk) =>
-        total + talk.matches.length,
-      0
-    );
-
+  const speakerCount = new Set(talks.map(talk => talk.speaker)).size;
+  const matchCount = talks.reduce((total, talk) => total + talk.matches.length, 0);
   const wordCounts = {};
 
   talks.forEach(talk => {
-
     talk.matches.forEach(match => {
 
       const words =
@@ -1256,13 +1250,9 @@ function renderConferenceCompanion(talks, conferenceName, searchTopic
         }
 
         const normalizedWord = normalizationMap[word] || word;
-
         wordCounts[normalizedWord] = (wordCounts[normalizedWord] || 0) + 1;
-
       });
-
     });
-
   });
 
   const topThemes =
@@ -1279,11 +1269,6 @@ function renderConferenceCompanion(talks, conferenceName, searchTopic
       .map(
         ([word]) => word
       );
-
-  // const conferenceInsight =
-  //   insightThemes.length > 1
-  //     ? `${insightThemes.slice(0, -1).join(", ")} and ${insightThemes.at(-1)}`
-  //     : insightThemes[0];
 
   const displayThemes = insightThemes.map(theme => formatTheme(theme));
 
@@ -1314,42 +1299,23 @@ function renderConferenceCompanion(talks, conferenceName, searchTopic
         <p>
             The strongest recurring themes in the
             <strong>${conferenceName}</strong>
-            conference were 
-            ${conferenceInsight}.
-
-          </p>
+            conference were ${conferenceInsight}.</p>
       </div>
 
         <h4>Top Themes</h4>
-
         <div class="theme-list">
 
-        ${topThemes.map(
-    ([word, count]) => `
+        ${topThemes.map(([word, count]) => `
               <span class="theme-tag">
                 ${formatTheme(word)}
                 (${count})
-              </span>`
-  )
-      .join("")}
-
+              </span>`).join("")}
         </div>
-
       </div>
-
     </div>
   `;
 
 }
-
-// this block is just in reserve
-// everything below here to be cut
-//   < strong > ${ matchCount } matching paragraphs</strong >
-//             for the topic
-//   < strong > "${searchTopic}"</strong >,
-//     <strong>${conferenceName}</strong>
-//             heavily emphasized
-//   < strong > ${ conferenceInsight }</strong >.
 
 function renderInsights(talks, label) {
 
@@ -1366,18 +1332,12 @@ function renderInsights(talks, label) {
         ? `April ${talk.year}`
         : `October ${talk.year}`;
 
-    conferenceTotals[conferenceKey] =
-      (conferenceTotals[conferenceKey] || 0)
-      + talk.matches.length;
-
+    conferenceTotals[conferenceKey] = (conferenceTotals[conferenceKey] || 0) + talk.matches.length;
   });
 
   const mostRelevantConference =
     Object.entries(conferenceTotals)
-      .sort(
-        (a, b) =>
-          b[1] - a[1]
-      )[0];
+      .sort((a, b) => b[1] - a[1])[0];
 
   insightResults.innerHTML = `
       <h3>Insight Summary</h3>
@@ -1391,30 +1351,18 @@ function renderInsights(talks, label) {
         <div class="insight-metrics">
     
           <div class="metric-card">
-            <div class="metric-number">
-              ${talkCount}
-            </div>
-            <div class="metric-label">
-              Talks Found
-            </div>
+            <div class="metric-number">${talkCount}</div>
+            <div class="metric-label">Talks Found</div>
           </div>
     
           <div class="metric-card">
-            <div class="metric-number">
-              ${paragraphCount}
-            </div>
-            <div class="metric-label">
-              Paragraph Matches
-            </div>
+            <div class="metric-number">${paragraphCount}</div>
+            <div class="metric-label">Paragraph Matches</div>
           </div>
     
           <div class="metric-card">
-            <div class="metric-number">
-              ${speakerCount}
-            </div>
-            <div class="metric-label">
-              Speakers Found
-            </div>
+            <div class="metric-number">${speakerCount}</div>
+            <div class="metric-label">Speakers Found</div>
           </div>
     
         </div>
@@ -1438,7 +1386,16 @@ function renderInsights(talks, label) {
     `;
 }
 
+
+function clearConferenceExplorer() {
+
+  conferenceExplorerResults.innerHTML = "";
+  conferenceExplorerReading.innerHTML = "";
+}
+
 export async function searchConference() {
+
+  clearConferenceExplorer();
 
   const searchTerm = searchInput.value.trim();
   localStorage.setItem("lastConferenceSearch", searchTerm);
@@ -1482,7 +1439,7 @@ export async function searchConference() {
 
       const data = await response.json();
       allResults.push(...data.results);
-      console.table(allResults.slice(0, 10));
+      console.table(allResults.slice(0, 10)); //Is this console message able to be removed?
       const percent = Math.round((allResults.length / total) * 100);
       let loadingMessage = "Searching Conference Talks...";
 
@@ -1503,7 +1460,6 @@ export async function searchConference() {
     </div>`;
     }
 
-    console.log("Final Result Count:", allResults.length); // This line to be removed when functional
     const talks = {};
     allResults.forEach(result => {
 
@@ -1530,9 +1486,7 @@ export async function searchConference() {
     renderStudyCompanion(talkList);
     const speakerCounts = {};
 
-    talkList.forEach(talk => {
-      const speaker = talk.speaker;
-      speakerCounts[speaker] = (speakerCounts[speaker] || 0) + 1;
+    talkList.forEach(talk => {const speaker = talk.speaker; speakerCounts[speaker] = (speakerCounts[speaker] || 0) + 1;
     });
 
     const sortedSpeakers =
@@ -1550,9 +1504,7 @@ export async function searchConference() {
           <span class="count">${count}</span></p>`;
       });
 
-    document
-      .querySelectorAll(".speaker-filter")
-      .forEach(item => {
+    document.querySelectorAll(".speaker-filter").forEach(item => {
 
         item.addEventListener(
           "click",
@@ -1636,11 +1588,7 @@ export async function searchConference() {
                 Showing:
                 <strong>${decade}s</strong>
     
-                <button id="clearConferenceFilter">
-                  Clear Filter
-                </button>
-              </p>
-            `;
+                <button id="clearConferenceFilter">Clear Filter</button></p>`;
 
           const filteredTalks =
             currentTalkList.filter(

@@ -492,7 +492,7 @@ pre {
     text-decoration: underline;
 }
 
-.companion-reading-card {
+.companion-reading-card, .clearExplorerReading {
     background: white;
     border-radius: 10px;
     padding: 1.5rem;
@@ -501,14 +501,18 @@ pre {
         0 2px 8px rgba(0, 0, 0, .08);
 }
 
-.reading-header {
+.reading-header, .clearExplorerReading {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 1rem;
 }
 
-.clear-reading {
+.reading-header h3 {
+    margin: 0;
+}
+
+.clear-reading, .clearExplorerReading {
     background: #f1f3f5;
     border: 1px solid #d0d7de;
     padding: .5rem .75rem;
@@ -516,7 +520,7 @@ pre {
     cursor: pointer;
 }
 
-.clear-reading:hover {
+.clear-reading:hover, .clearExplorerReading:hover {
     background: #e9ecef;
 }
 
