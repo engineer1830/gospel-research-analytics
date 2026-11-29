@@ -42,6 +42,13 @@ function renderScriptureResults(results) {
 
 export async function lookupVerse() {
 
+  volumeAnalytics.innerHTML = "";
+  bookAnalytics.innerHTML = "";
+  termAnalytics.innerHTML = "";
+  scriptureResults.innerHTML = "";
+  // activeScriptureFilter.innerHTML = "";
+
+
   const reference = lookupScripture.value.trim();
 
   localStorage.setItem("lastReferenceLookup", reference);
@@ -82,20 +89,20 @@ export async function lookupVerse() {
 
     }
 
-    verseResults.textContent =
-      combinedText;
+    verseResults.textContent = combinedText;
 
   }
   catch (error) {
 
     console.error(error);
 
-    verseResults.textContent =
-      error.message;
+    verseResults.textContent = error.message;
   }
 }
 
 export async function searchScriptures() {
+
+  verseResults.textContent = [];
 
   const volumeCounts = {};
   const bookCounts = {};

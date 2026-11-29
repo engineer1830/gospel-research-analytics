@@ -1,21 +1,76 @@
 body {
     font-family: Arial, sans-serif;
     max-width: 1200px;
+    /* background: #F5F7FA; */
+    /* background: rgb(214, 242, 232);  Liked this most so far */
+    background: rgb(240, 248, 245);
     margin: 2rem auto;
     padding: 1rem;
 }
 
 header {
     text-align: center;
-    margin-bottom: 2rem;
-}
-
-header h1 {
-    margin-bottom: .5rem;
+    margin-bottom: 2rem 1rem;
+    background: #163A5F;
+    color: white;
+    padding: 1.25rem;
+    border-radius: 12px;
 }
 
 h1 {
     margin-bottom: 1rem;
+}
+header h1{
+    margin-bottom: .5rem;
+}
+
+hr {
+    margin-bottom: 30px;
+}
+
+.workspace-prompt {
+    text-align: center;
+    font-size: 1.1rem;
+    color: lightgoldenrodyellow;
+    margin: 2rem 0;
+}
+
+.workspace-selector {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+    margin: 3rem 0;
+}
+
+.workspace-card {
+    background: white;
+    border: 4px solid darkgreen;
+    border-radius: 16px;
+    padding: 1.2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all .25s ease;
+        box-shadow:
+            0 8px 20px rgba(22, 58, 95, .15);
+}
+
+.workspace-card:hover {
+    transform: translateY(-4px);
+    border-color: #D4A017;
+    box-shadow:
+        0 12px 24px rgba(0, 0, 0, .12);
+}
+
+.workspace-card.active-workspace {
+    border-color: #D4A017;
+    box-shadow:
+        0 0 12px rgba(212, 160, 23, .25);
+}
+
+.workspace-card:not(.active-workspace):hover
+{
+    border-color: #D4A017;
+    transform: translateY(-2px);
 }
 
 h2 {
@@ -76,8 +131,22 @@ label[for="sortOption"] {
     padding: 1.5rem;
     /* border: 2px solid #dce6f5; */
     border: 4px solid #1a4d8f;
+    /* box-shadow:
+        0 4px 12px rgba(0, 0, 0, .08); */
     box-shadow:
-        0 4px 12px rgba(0, 0, 0, .08);
+        0 4px 12px rgba(0, 0, 0, .10);
+        
+}
+
+#scripture-lookup,
+#scripture-search
+{
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 4px solid #1a4d8f;
+    box-shadow:
+        0 4px 12px rgba(0, 0, 0, .10);
 }
 
 
@@ -395,8 +464,13 @@ pre {
 .metric-number {
     font-size: 2rem;
     font-weight: 700;
-    color: #163c73;     
+    color: #163c73;
+    /* color: #D4A017; */
 }
+
+/* .metric-card:first-child .metric-number {
+    color: #D4A017;
+} */
 
 .recommendation-card {
     margin-top: 1rem;
@@ -446,8 +520,10 @@ pre {
     border-radius: 12px;
     padding: 1.5rem;
     margin-bottom: 1rem;
+    /* box-shadow:
+        0 2px 8px rgba(0, 0, 0, .08); */
     box-shadow:
-        0 2px 8px rgba(0, 0, 0, .08);
+            0 4px 12px rgba(0, 0, 0, .10);
 }
 
 .companion-grid {
@@ -508,8 +584,11 @@ pre {
     border-radius: 10px;
     padding: 1.5rem;
     margin-top: 1rem;
+    border-top: 4px solid #D4A017;
+    /* box-shadow:
+        0 2px 8px rgba(0, 0, 0, .08); */
     box-shadow:
-        0 2px 8px rgba(0, 0, 0, .08);
+            0 4px 12px rgba(0, 0, 0, .10);
 }
 
 .reading-header, .clearExplorerReading {
@@ -543,8 +622,10 @@ pre {
 }
 
 .theme-tag {
-    background: #e8f0fe;
-    color: #1a4d8f;
+    /* background: #e8f0fe; */
+    background: #f8f0d1;
+    /* color: #1a4d8f; */
+    color: #8b6b00;
     padding: .3rem .6rem;
     border-radius: 16px;
     font-size: .85rem;
@@ -557,8 +638,10 @@ pre {
     padding: 1.5rem;
     margin-top: 1rem;
     margin-bottom: 1rem;
+    /* box-shadow:
+        0 2px 8px rgba(0, 0, 0, .08); */
     box-shadow:
-        0 2px 8px rgba(0, 0, 0, .08);
+            0 4px 12px rgba(0, 0, 0, .10);
 }
 
 .conference-overview {

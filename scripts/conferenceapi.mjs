@@ -338,11 +338,11 @@ async function analyzeConference() {
           }
 
           conferenceExplorerReading.innerHTML = `
-          <div class="companion-reading-heading">
+          <div class="companion-reading-card">
 
           <div class="reading-header">
 
-          <h3>Recommended Reading</h3>
+          <h3>Conference Reading</h3>
 
           <button id="clearExplorerReading" class="clear-reading">Clear Reading</button>
           </div>

@@ -12,7 +12,21 @@
 <body>
     <header>
         <h1>Gospel Research Analytics</h1>
+        <p class="workspace-prompt">Choose a research path to begin exploring General Conference talks or the Scriptures.</p>
     </header>
+
+    <div class="workspace-selector">
+        <div id="conferenceMode" class="workspace-card">
+            <h2>📊 Conference Research</h2>
+            <p>Topic Explorer, Conference Explorer, analytics, and study companions.</p>
+        </div>
+    
+        <div id="scriptureMode" class="workspace-card">
+            <h2>📖 Scripture Research</h2>
+            <p>Verse lookup, scripture search, and scripture analytics.</p>
+        </div>
+    
+        </div>
     
     <!-- ========================================= -->
     <!-- GENERAL CONFERENCE SEARCH -->
@@ -22,15 +36,16 @@
         <!-- ========================================= -->
         <!-- RESEARCH PATHS -->
         <!-- ========================================= -->
-    
+        <section id="conferenceWorkspace">
         <div class="explorer-grid">
+
     
             <!-- ========================================= -->
             <!-- TOPIC EXPLORER -->
             <!-- ========================================= -->
     
             <section id="conference-search">
-                <h2>Topic Explorer</h2>
+                <h2>📖 Topic Explorer</h2>
                 <p>
                     Search General Conference talks by topic and generate speaker, decade, and conference analytics.
                 </p>
@@ -60,7 +75,7 @@
             <!-- ========================================= -->
     
             <section id="conferenceExplorer">
-                <h2>Conference Explorer</h2>
+                <h2>📊 Conference Explorer</h2>
                 <p>
                     Analyze any General Conference and identify major themes,
                     key talks, and recurring messages.
@@ -133,30 +148,30 @@
             <div id="resultsSummary"></div>
             <div id="conferenceResults"></div>
         </section>
-        </main>
-    
-    <hr>
+    </section>
+    <!-- <hr> -->
 
         <!-- ========================================= -->
         <!-- SCRIPTURE VERSE LOOKUP -->
         <!-- ========================================= -->
+        <section id="scriptureWorkspace">
+            <div class="explorer-grid">
+                <section id="scripture-lookup">
+                    <h2>Scripture Verse Lookup</h2>
+                    <p>Enter a scripture reference such as
+                        Alma 32:21, John 3:16, or Mosiah 2:17 or 1 Nephi 8:6-19. </p>
+                    <div class="search-container">
+                        <input id="lookupScripture" type="text" placeholder="Alma 32:21">
+                        <button id="lookupBtn">Lookup Verse</button>
+                    </div>
 
-        <section id="scripture-lookup">
-            <h2>Scripture Verse Lookup</h2>
-            <p>Enter a scripture reference such as
-                Alma 32:21, John 3:16, or Mosiah 2:17 or 1 Nephi 8:6-19. </p>
-            <div class="search-container">
-                <input id="lookupScripture" type="text" placeholder="Alma 32:21">
-                <button id="lookupBtn">Lookup Verse</button>
-            </div>
+                    <section>
+                        <h3>Verse Result</h3>
+                        <pre id="verseResults"></pre>
+                    </section>
+                </section>
 
-            <section>
-                <h3>Verse Result</h3>
-                <pre id="verseResults"></pre>
-            </section>
-        </section>
-
-        <hr>
+        <!-- <hr> -->
 
         <!-- ========================================= -->
         <!-- SCRIPTURE KEYWORD SEARCH -->
@@ -206,9 +221,10 @@
             </section>
         
         </section>
+    </div>
     
+    </section>
     </main>
-
 </body>
 
 </html>
