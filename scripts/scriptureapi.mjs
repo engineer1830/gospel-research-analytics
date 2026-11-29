@@ -70,7 +70,8 @@ export async function lookupVerse() {
 
     const {book, chapter, startVerse, endVerse} = parsed;
 
-    let combinedText = "";
+    // let combinedText = "";
+    let combinedHtml = "";
 
     for (
       let currentVerse = startVerse;
@@ -85,11 +86,15 @@ export async function lookupVerse() {
 
       const data = await response.json();
 
-      combinedText += `${data.reference}\n` + `${data.text}\n\n`;
+      // combinedText += `${data.reference}\n` + `${data.text}\n\n`;
+      combinedHtml += `<div class="verse-entry">
+      <strong>${data.reference}</strong><br>
+      ${data.text}<br><br>`;
 
     }
 
-    verseResults.textContent = combinedText;
+    // verseResults.textContent = combinedText;
+    verseResults.innerHTML = combinedHtml;
 
   }
   catch (error) {
