@@ -311,17 +311,7 @@ async function analyzeConference() {
       </ul>
   </div>`;
 
-  
-
-  console.log(
-    "After render scroll:",
-    window.scrollY
-  );
-
-
-  document
-    .querySelectorAll(".recommended-talk")
-    .forEach(item => {
+  document.querySelectorAll(".recommended-talk").forEach(item => {
 
       item.addEventListener(
         "click",
@@ -869,7 +859,10 @@ const stopWords = new Set([
   "given",
   "without",
   "president",
-  "name"
+  "name",
+  "sister",
+  "brother",
+  "elder"
 ]);
 
 const normalizationMap = {
@@ -1025,7 +1018,7 @@ function renderStudyCompanion(talks) {
         (a, b) =>
           b[1] - a[1]
       )
-      .slice(0, 8);
+      .slice(0, 12);
 
   console.table(
     Object.entries(wordCounts)
@@ -1059,7 +1052,7 @@ function renderStudyCompanion(talks) {
           <p class="companion-conference" data-year="${conferenceInfo.year}" data-month="${conferenceInfo.month}">${recommendedConference[0]}</p>
           <span>${recommendedConference[1]} matches</span>
         </div>
-        <div class="companion-item">
+        <div class="companion-item theme-companion">
           <h4>📚 Top Themes</h4>
           <div class="theme-list">
           ${topThemes.map(
