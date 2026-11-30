@@ -105,6 +105,17 @@ export async function lookupVerse() {
   }
 }
 
+function formatBookDisplay(book) {
+
+  const displayMap = {
+    "Doctrine and Covenants": "D&C",
+    "Doctrine and Covenants": "D&C",
+    "Pearl of Great Price": "PGP"
+  };
+
+  return displayMap[book] || book;
+}
+
 export async function searchScriptures() {
 
   verseResults.innerHTML = "";
@@ -216,7 +227,7 @@ export async function searchScriptures() {
         volumeAnalytics.innerHTML += `
           <p class="analytics-item volume-filter"
           data-volume="${volume}">
-          <span class="label">${volume}</span>
+          <span class="label">${formatBookDisplay(volume)}</span>
           <span class="count">${count}</span></p>`;
       });
 
@@ -228,7 +239,7 @@ export async function searchScriptures() {
 
         bookAnalytics.innerHTML += `
           <p class="analytics-item book-filter"
-          data-book="${book}"><span class="label">${book}</span>
+          data-book="${book}"><span class="label">${formatBookDisplay(book)}</span>
           <span class="count">${count}</span></p>`;
       });
     
