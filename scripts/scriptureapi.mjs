@@ -63,7 +63,7 @@ export async function lookupVerse() {
       parseReference(reference);
 
     if (!parsed) {
-      verseResults.textContent =
+      verseResults.innerHTML =
         "Use format: Alma 32:21 or Alma 32:21-24";
       return;
     }
@@ -107,7 +107,7 @@ export async function lookupVerse() {
 
 export async function searchScriptures() {
 
-  verseResults.textContent = [];
+  verseResults.innerHTML = "";
 
   const volumeCounts = {};
   const bookCounts = {};

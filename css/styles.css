@@ -235,23 +235,45 @@ pre {
     cursor: pointer;
 }
 
-.analytics-grid {
+/* .analytics-grid
+{
     display: grid;
     grid-template-columns:
         repeat(3, 1fr);
     gap: 1rem;
-    margin-bottom: 2rem;           
+    margin-bottom: 2rem;
+    align-items: start;
+    /* adding this to try balance metric cards and created a copy before flex updates*/
+/* }  */
+
+.analytics-grid {
+    display: flex;
+    grid-template-columns:
+        repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+    align-items: flex-start; /* adding this to try balance metric cards*/
 }
 
 .analytics-card {
 
+    min-height: 260px;
     background: white;
-    border: 1px solid #ddd;
+    border-top: 3px solid #163A5F;
+    /* border: 1px solid #ddd; */
     border-radius: 8px;
-    padding: 1rem;
+    padding: 1.25rem; /* adding this to try balance metric cards*/
     box-shadow:
         0 1px 3px rgba(0, 0, 0, .1);   
     }
+
+        /* adding this h4 section to try balance metric cards*/
+
+.analytics-card h4 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: #163A5F;   
+}
 
 
 .analytics-card p {
@@ -262,6 +284,12 @@ pre {
 .analytics-item {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+}
+
+.analytics-item .label {
+    white-space: nowrap;
 }
 
 .count {
@@ -270,6 +298,7 @@ pre {
 
 .analytics-item .count {
     font-weight: 700;
+    color: #163A5F; /* adding this to try balance metric cards*/
 }
 
 .conference-analytics-grid
@@ -704,4 +733,20 @@ pre {
 
 .recommended-talk:hover {
     text-decoration: underline;
+}
+
+@media (max-width: 768px)
+{
+
+    .explorer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .workspace-selector {
+        grid-template-columns: 1fr;
+    }
+
+    .companion-grid {
+        grid-template-columns: 1fr;
+    }
 }

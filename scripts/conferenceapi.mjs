@@ -81,6 +81,31 @@ async function analyzeConference() {
       await fetch(
         `https://openscriptureapi.org/api/conference/v1/lds/en/talk/${talk._id}`
       );
+    
+    if (!response.ok) {
+
+      console.log(
+        "Skipping:",
+        talk._id
+      );
+
+      continue;
+    }
+    
+    console.table(
+      fullTalks
+        .filter(
+          talk =>
+            talk.speaker === "Russell M. Nelson"
+        )
+        .map(
+          talk => ({
+            title: talk.title,
+            role: talk.role
+          })
+        )
+    );
+    
 
     const fullTalk = await response.json();
 
@@ -92,11 +117,17 @@ async function analyzeConference() {
     "Sustaining of General Authorities, Area Seventies, and General Officers"
   ];
 
+  const presidentRoles = [
+    "President of the Church",
+    "President of The Church of Jesus Christ of Latter-day Saints"
+  ];
+
   let presidentTalks =
     fullTalks.filter(
       talk =>
-        talk.role ===
-        "President of The Church of Jesus Christ of Latter-day Saints"
+        presidentRoles.includes(
+          talk.role
+        )
     );
 
   // October 2025 occurred during the
