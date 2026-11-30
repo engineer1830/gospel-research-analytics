@@ -200,10 +200,12 @@ export async function searchScriptures() {
         if (volume === "Unknown") {
 
           console.log(
-            "Unknown Book:",
-            result.book,
-            "→",
-            book
+            "Unknown Classification",
+            {
+              original: result.book,
+              normalized: book,
+              volume
+            }
           );
 
         }

@@ -66,12 +66,6 @@ async function analyzeConference() {
 
   const conference = await response.json();
 
-  console.log(conference);
-
-  console.table(conference.sessions);
-
-  console.log(conference.sessions[0].talks[0]);
-
   const conferenceTalks = conference.sessions.flatMap(session => session.talks);
   const fullTalks = [];
 
@@ -84,7 +78,7 @@ async function analyzeConference() {
     
     if (!response.ok) {
 
-      console.log(
+      console.warn(
         "Skipping:",
         talk._id
       );
@@ -92,21 +86,6 @@ async function analyzeConference() {
       continue;
     }
     
-    console.table(
-      fullTalks
-        .filter(
-          talk =>
-            talk.speaker === "Russell M. Nelson"
-        )
-        .map(
-          talk => ({
-            title: talk.title,
-            role: talk.role
-          })
-        )
-    );
-    
-
     const fullTalk = await response.json();
 
     fullTalks.push(fullTalk);
@@ -154,28 +133,6 @@ async function analyzeConference() {
           talk.title
         )
     );
-
-  console.table(
-    presidentTalks.map(
-      talk => ({
-        title: talk.title,
-        speaker: talk.speaker
-      })
-    )
-  );
-
-  console.table(
-    fullTalks
-      .filter(
-        talk => talk.speaker === "Dallin H. Oaks"
-      )
-      .map(
-        talk => ({
-          title: talk.title,
-          role: talk.role
-        })
-      )
-  );
 
   const wordCounts = {};
 
@@ -257,10 +214,6 @@ async function analyzeConference() {
           b.score - a.score
       )
       .slice(0, 3);
-  
-  console.table(
-    recommendedTalks
-  );
 
   const insightThemes =
     topThemes
@@ -274,13 +227,6 @@ async function analyzeConference() {
     insightThemes.length > 1
       ? `${insightThemes.slice(0, -1).join(", ")} and ${insightThemes.at(-1)}`
       : insightThemes[0];
-
-
-  console.log("Full Talks:", fullTalks.length);
-
-  console.log(fullTalks[0]);
-
-  console.table(topThemes);
 
   const speakerCount = new Set(conferenceTalks.map(talk => talk.speaker)).size;
 
@@ -363,8 +309,6 @@ async function analyzeConference() {
 
             fullTalk = await response.json();
 
-            console.log(fullTalk);
-
             talkCache[talkId] = fullTalk;
           }
 
@@ -434,15 +378,6 @@ function sortTalks(talks) {
     });
   }
 
-  console.log(
-    "Sort:",
-    sortOption,
-    "Top Result:",
-    sorted[0]?.title,
-    "Matches:",
-    sorted[0]?.matches?.length
-  );
-
   return sorted;
 
 }
@@ -454,12 +389,6 @@ document
   .addEventListener(
     "change",
     () => {
-
-      console.log(
-        "Sort Changed:",
-        document.querySelector("#sortOption").value
-      ); // To be removed...............................
-
       renderConferenceResults(sortTalks(currentDisplayedTalks));
     }
   );
@@ -616,17 +545,13 @@ function renderConferenceResults(talks) {
                 ? "▼ View Full Talk"
                 : "▲ Hide Full Talk";
 
-            console.log("Toggled existing talk:", talkId);
             return;
           }
 
           if (talkCache[talkId]) {
-            console.log("Loaded from Cache:", talkId);
             fullTalk = talkCache[talkId];
           }
           else {
-
-            console.log("Fetched from API:", talkId); // To be deleted when ready
             const response =
               await fetch(`https://openscriptureapi.org/api/conference/v1/lds/en/talk/${talkId}`);
 
@@ -1051,12 +976,6 @@ function renderStudyCompanion(talks) {
       )
       .slice(0, 12);
 
-  console.table(
-    Object.entries(wordCounts)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 50)
-  );
-
   const conferenceInfo = conferenceMetadata[recommendedConference[0]];
 
   studyCompanion.innerHTML = `
@@ -1201,13 +1120,6 @@ function renderStudyCompanion(talks) {
           fullTalk = await response.json();
           talkCache[talkId] = fullTalk;
         }
-
-        console.log(
-          currentTalkList.find(
-            talk =>
-              talk.talkId === talkId
-          )
-        );
 
         studyCompanionReading.innerHTML = `
         <div class="companion-reading-card">
@@ -1452,7 +1364,6 @@ export async function searchConference() {
     const firstData = await firstResponse.json();
     const total = firstData.total;
     let allResults = [...firstData.results];
-    console.log("Total Matches:", total); // To be removed when completed
 
     // Get remaining pages (for operations, it should be offset < total, but for troubleshooting, set total = 500 or 100 for faster pulls)
     for (let offset = limit; offset < total; offset += limit) {
@@ -1463,7 +1374,6 @@ export async function searchConference() {
 
       const data = await response.json();
       allResults.push(...data.results);
-      console.table(allResults.slice(0, 10)); //Is this console message able to be removed?
       const percent = Math.round((allResults.length / total) * 100);
       let loadingMessage = "Searching Conference Talks...";
 
@@ -1583,8 +1493,6 @@ export async function searchConference() {
     const sortedDecades =
       Object.entries(decadeCounts)
         .sort((a, b) => b[1] - a[1]);
-
-    console.table(sortedDecades);
 
     decadeAnalytics.innerHTML = "";
 

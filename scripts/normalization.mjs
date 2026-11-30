@@ -124,7 +124,35 @@ export function normalizeScriptureBook(book) {
       "1 Chronicles",
 
     "Second Chronicles":
-      "2 Chronicles"
+      "2 Chronicles",
+    
+    // =========================
+    // Old Testament Variants
+    // =========================
+
+    "Samuel": "1 Samuel",
+
+    "The Proverbs": "Proverbs",
+
+    // =========================
+    // New Testament Variants
+    // =========================
+
+    "St Mark": "Mark",
+
+    "St Luke": "Luke",
+
+    "Thessalonians": "1 Thessalonians",
+
+    "The Revelation": "Revelation",
+
+    // =========================
+    // Pearl of Great Price Variants
+    // =========================
+
+    "The Book of Abraham": "Abraham",
+
+    "Book of Moses": "Moses",
 
   };
 
