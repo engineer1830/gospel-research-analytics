@@ -57,6 +57,14 @@ async function analyzeConference() {
   activeConferenceFilter.innerHTML = "";
   resultsSummary.innerHTML = "";
 
+  loadingStatus.innerHTML = `
+  <div class="loading-card">
+    <div class="spinner"></div>
+    <h3>Analyzing Conference...</h3>
+    <p>Loading talks and conference insights.</p>
+  </div>
+`;
+
   const conferenceId = `${conferenceYear.value}-${conferenceMonth.value}`;
 
   const response =
@@ -287,6 +295,8 @@ async function analyzeConference() {
       .join("")}
       </ul>
   </div>`;
+
+  loadingStatus.innerHTML = "";
 
   document.querySelectorAll(".recommended-talk").forEach(item => {
 
