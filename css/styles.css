@@ -247,9 +247,9 @@ pre {
 /* }  */
 
 .analytics-grid {
-    display: flex;
+    display: grid;
     grid-template-columns:
-        repeat(3, 1fr);
+            repeat(3, minmax(0, 1fr));
     gap: 1rem;
     margin-bottom: 2rem;
     align-items: flex-start; /* adding this to try balance metric cards*/
@@ -257,7 +257,7 @@ pre {
 
 .analytics-card {
 
-    min-height: 260px;
+    min-height: 220px;
     background: white;
     border-top: 3px solid #163A5F;
     /* border: 1px solid #ddd; */
