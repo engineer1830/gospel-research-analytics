@@ -1,5 +1,11 @@
 const searchInput = document.querySelector("#searchInput");
 
+const conferenceYear = document.querySelector("#conferenceYear");
+const conferenceMonth = document.querySelector("#conferenceMonth");
+const analyzeConferenceButton = document.querySelector("#analyzeConference");
+const conferenceExplorerResults = document.querySelector("#conferenceExplorerResults");
+const conferenceExplorerReading = document.querySelector("#conferenceExplorerReading");
+
 const conferenceResults = document.querySelector("#conferenceResults");
 const speakerAnalytics = document.querySelector("#speakerResults");
 const decadeAnalytics = document.querySelector("#yearResults");
@@ -12,11 +18,344 @@ const resultsSummary = document.querySelector("#resultsSummary");
 
 const studyCompanion = document.querySelector("#studyCompanion");
 const studyCompanionReading = document.querySelector("#studyCompanionReading");
+const conferenceCompanion = document.querySelector("#conferenceCompanion");
 
 const talkCache = {};
 
 let currentTalkList = [];
 let currentDisplayedTalks = [];
+
+for (
+  let year = new Date().getFullYear();
+  year >= 1971;
+  year--
+) {
+
+  conferenceYear.innerHTML += `
+    <option value="${year}">
+      ${year}
+    </option>
+  `;
+
+}
+
+analyzeConferenceButton
+  ?.addEventListener(
+    "click",
+    analyzeConference
+  );
+
+async function analyzeConference() {
+
+  conferenceResults.innerHTML = "";
+  speakerAnalytics.innerHTML = "";
+  decadeAnalytics.innerHTML = "";
+  insightResults.innerHTML = "";
+  studyCompanion.innerHTML = "";
+  studyCompanionReading.innerHTML = "";
+  conferenceCompanion.innerHTML = "";
+  activeConferenceFilter.innerHTML = "";
+  resultsSummary.innerHTML = "";
+
+  loadingStatus.innerHTML = `
+  <div class="loading-card">
+    <div class="spinner"></div>
+    <h3>Analyzing Conference...</h3>
+    <p>Loading talks and conference insights.</p>
+  </div>
+`;
+
+  const conferenceId = `${conferenceYear.value}-${conferenceMonth.value}`;
+
+  const response =
+    await fetch(
+      `https://openscriptureapi.org/api/conference/v1/lds/en/conference/${conferenceId}?include_talks=true`
+    );
+
+  const conference = await response.json();
+
+  const conferenceTalks = conference.sessions.flatMap(session => session.talks);
+  const fullTalks = [];
+
+  for (const talk of conferenceTalks) {
+
+    const response =
+      await fetch(
+        `https://openscriptureapi.org/api/conference/v1/lds/en/talk/${talk._id}`
+      );
+    
+    if (!response.ok) {
+
+      console.warn(
+        "Skipping:",
+        talk._id
+      );
+
+      continue;
+    }
+    
+    const fullTalk = await response.json();
+
+    fullTalks.push(fullTalk);
+  }
+
+  const excludedPresidentTitles = [
+    "Introduction",
+    "Sustaining of General Authorities, Area Seventies, and General Officers"
+  ];
+
+  const presidentRoles = [
+    "President of the Church",
+    "President of The Church of Jesus Christ of Latter-day Saints"
+  ];
+
+  let presidentTalks =
+    fullTalks.filter(
+      talk =>
+        presidentRoles.includes(
+          talk.role
+        )
+    );
+
+  // October 2025 occurred during the
+  // transition between Church presidents.
+  // Fall back to Dallin H. Oaks when no
+  // President of the Church is present.
+
+  if (
+    presidentTalks.length === 0 &&
+    conference._id === "2025-10"
+  ) {
+
+    presidentTalks =
+      fullTalks.filter(
+        talk =>
+          talk.speaker === "Dallin H. Oaks"
+      );
+  }
+
+  presidentTalks =
+    presidentTalks.filter(
+      talk =>
+        !excludedPresidentTitles.includes(
+          talk.title
+        )
+    );
+
+  const wordCounts = {};
+
+  fullTalks.forEach(talk => {
+
+    talk.content.paragraphs.forEach(
+      paragraph => {
+
+        const words =
+          paragraph.text
+            .toLowerCase()
+            .replace(
+              /[^a-z\s]/g,
+              ""
+            )
+            .split(/\s+/);
+
+        words.forEach(word => {
+
+          if (
+            word.length < 4 ||
+            stopWords.has(word)
+          ) {
+            return;
+          }
+
+          const normalizedWord =
+            normalizationMap[word] || word;
+
+          wordCounts[normalizedWord] =
+            (wordCounts[normalizedWord] || 0) + 1;
+        });
+      }
+    );
+  });
+
+  const topThemes =
+    Object.entries(wordCounts)
+      .sort(
+        (a, b) =>
+          b[1] - a[1]
+      )
+      .slice(0, 10);
+  
+  const primaryThemes =
+    topThemes
+      .slice(0, 5)
+      .map(
+        ([word]) => word
+    );
+  
+  const recommendedTalks =
+    fullTalks
+      .map(talk => {
+
+        const text =
+          talk.content.paragraphs
+            .map(
+              paragraph =>
+                paragraph.text.toLowerCase()
+            )
+            .join(" ");
+
+        let score = 0;
+
+        primaryThemes.forEach(
+          theme => {
+
+            score +=
+              text.split(theme).length - 1;
+          }
+        );
+
+        return {talkId: talk._id, title: talk.title, speaker: talk.speaker, score};
+      })
+
+      .sort(
+        (a, b) =>
+          b.score - a.score
+      )
+      .slice(0, 3);
+
+  const insightThemes =
+    topThemes
+      .slice(0, 4)
+      .map(
+        ([word]) =>
+          formatTheme(word)
+      );
+
+  const conferenceInsight =
+    insightThemes.length > 1
+      ? `${insightThemes.slice(0, -1).join(", ")} and ${insightThemes.at(-1)}`
+      : insightThemes[0];
+
+  const speakerCount = new Set(conferenceTalks.map(talk => talk.speaker)).size;
+
+  conferenceExplorerResults.innerHTML = `
+  <div class="conference-companion-card">
+    <h3>${conference.title}</h3>
+    <div class="insight-metrics">
+    <div class="metric-card">
+        <div class="metric-number">${conferenceTalks.length}</div>
+        <div class="metric-label">Talks</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-number">${conference.sessions.length}</div>
+        <div class="metric-label">Sessions</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-number">${speakerCount}</div>
+        <div class="metric-label">Speakers</div>
+    </div>
+</div>
+
+      <div class="conference-insight">
+        <h4>Conference Insights</h4>
+        <p>The strongest recurring themes in the ${conference.title} were ${conferenceInsight}.</p>
+
+          <div class="theme-list">
+            ${topThemes.map(([word, count]) => `
+            <span class="theme-tag">
+            ${formatTheme(word)}
+          (${count})</span>`).join("")}
+          </div>
+
+          <div class="recommendation-card">
+          <h4>Messages from the President</h4>
+
+          ${presidentTalks.map(talk => `<p class="recommended-talk" data-id="${talk._id}">${talk.title}</p>
+          <span>${talk.speaker}</span>`).join("")}
+          </div>
+
+          <div class="recommendation-card">
+          <h4>Recommended Talks</h4>
+          ${recommendedTalks.map(talk => `
+            <p class="recommended-talk" data-id="${talk.talkId}">${talk.title}</p>
+          <span>${talk.speaker} · Conference Relevance Score: ${talk.score}</span>`).join("")}
+          </div>
+      </div>
+
+      <h4>Sessions</h4>
+      <ul>
+        ${conference.sessions
+      .map(
+        session =>
+          `<li>
+                ${session.name}
+                (${session.talks.length} talks)
+              </li>`
+      )
+      .join("")}
+      </ul>
+  </div>`;
+
+  loadingStatus.innerHTML = "";
+
+  document.querySelectorAll(".recommended-talk").forEach(item => {
+
+      item.addEventListener(
+        "click",
+        async () => {
+
+          const talkId = item.dataset.id;
+
+          let fullTalk;
+
+          if (talkCache[talkId]) {
+
+            fullTalk = talkCache[talkId];
+          }
+          else {
+            const response = await fetch(
+                `https://openscriptureapi.org/api/conference/v1/lds/en/talk/${talkId}`
+              );
+
+            fullTalk = await response.json();
+
+            talkCache[talkId] = fullTalk;
+          }
+
+          conferenceExplorerReading.innerHTML = `
+          <div class="companion-reading-card">
+
+          <div class="reading-header">
+
+          <h3>Conference Reading</h3>
+
+          <button id="clearExplorerReading" class="clear-reading">Clear Reading</button>
+          </div>
+
+            <h4>${fullTalk.content.title}</h4>
+            <p><strong>${fullTalk.content.speaker}</strong></p>
+
+            ${fullTalk.content.paragraphs
+              .map(
+                paragraph =>
+                  `<p>${paragraph.text}</p>`
+              )
+              .join("")}
+          </div>
+        `;
+          
+          document
+            .querySelector("#clearExplorerReading")
+            ?.addEventListener(
+              "click",
+              () => {
+                conferenceExplorerReading.innerHTML = "";
+              }
+          );
+        }
+      );      
+    });  
+}
 
 function sortTalks(talks) {
 
@@ -49,15 +388,6 @@ function sortTalks(talks) {
     });
   }
 
-  console.log(
-    "Sort:",
-    sortOption,
-    "Top Result:",
-    sorted[0]?.title,
-    "Matches:",
-    sorted[0]?.matches?.length
-  );
-
   return sorted;
 
 }
@@ -69,12 +399,6 @@ document
   .addEventListener(
     "change",
     () => {
-
-      console.log(
-        "Sort Changed:",
-        document.querySelector("#sortOption").value
-      ); // To be removed...............................
-
       renderConferenceResults(sortTalks(currentDisplayedTalks));
     }
   );
@@ -231,17 +555,13 @@ function renderConferenceResults(talks) {
                 ? "▼ View Full Talk"
                 : "▲ Hide Full Talk";
 
-            console.log("Toggled existing talk:", talkId);
             return;
           }
 
           if (talkCache[talkId]) {
-            console.log("Loaded from Cache:", talkId);
             fullTalk = talkCache[talkId];
           }
           else {
-
-            console.log("Fetched from API:", talkId); // To be deleted when ready
             const response =
               await fetch(`https://openscriptureapi.org/api/conference/v1/lds/en/talk/${talkId}`);
 
@@ -367,6 +687,7 @@ function renderConferenceResults(talks) {
           renderConferenceResults(sortTalks(filteredTalks));
           renderInsights(filteredTalks, conferenceDate);
           renderStudyCompanion(filteredTalks);
+          renderConferenceCompanion(filteredTalks, conferenceDate, searchInput.value.trim());
 
           document
             .querySelector("#clearConferenceFilter")
@@ -384,6 +705,10 @@ function renderConferenceResults(talks) {
     });
 
 }
+
+// ============================
+// Theme Processing
+// ============================
 
 const stopWords = new Set([
   "the",
@@ -429,9 +754,6 @@ const stopWords = new Set([
   "know",
   "then",
   "than",
-  "lord",
-  "jesus",
-  "christ",
   "life",
   "those",
   "people",
@@ -461,8 +783,114 @@ const stopWords = new Set([
   "might",
   "shall",
   "also",
-  "often"
+  "often",
+  "because",
+  "each",
+  "down",
+  "things",
+  "even",
+  "never",
+  "young",
+  "just",
+  "come",
+  "some",
+  "lives",
+  "only",
+  "other",
+  "others",
+  "like",
+  "first",
+  "years",
+  "time",
+  "make",
+  "made",
+  "before",
+  "after",
+  "must",
+  "most",
+  "always",
+  "words",
+  "live",
+  "being",
+  "give",
+  "find",
+  "feel",
+  "another",
+  "together",
+  "important",
+  "remember",
+  "called",
+  "receive",
+  "become",
+  "given",
+  "without",
+  "president",
+  "name",
+  "sister",
+  "brother",
+  "elder"
 ]);
+
+const normalizationMap = {
+  lord: "jesus christ",
+  jesus: "jesus christ",
+  christ: "jesus christ",
+  faithful: "faith",
+  faithfully: "faith",
+  hopes: "hope",
+  pray: "prayer",
+  prayers: "prayer",
+  praying: "prayer",
+  hearts: "heart",
+  families: "family",
+  children: "child",
+  parents: "parent",
+  temples: "temple",
+  covenant: "covenants",
+  blessings: "blessing",
+  members: "member",
+  loves: "love",
+  truths: "truth",
+  saints: "saint",
+  brothers: "brother",
+  sisters: "sister",
+  leaders: "leader",
+  scriptures: "scripture",
+  commandment: "commandments",
+  ordinances: "ordinance",
+  houses: "house",
+  holders: "holder",
+  blessings: "blessing"
+};
+
+const displayMap = {
+  "jesus christ": "Jesus Christ",
+  "joseph smith": "Joseph Smith",
+  "holy ghost": "Holy Ghost",
+  "book of mormon": "Book of Mormon",
+  "doctrine and covenants": "Doctrine and Covenants",
+  "pearl of great price": "Pearl of Great Price",
+  adam: "Adam",
+  eve: "Eve",
+  abraham: "Abraham",
+  moses: "Moses",
+  noah: "Noah",
+  isaiah: "Isaiah",
+  nephi: "Nephi",
+  moroni: "Moroni",
+  alma: "Alma",
+  helaman: "Helaman"
+};
+
+function formatTheme(theme) {
+  return (
+    displayMap[theme] ||
+    theme.replace(
+      /\b\w/g,
+      letter => letter.toUpperCase()
+    )
+  );
+}
 
 function renderStudyCompanion(talks) {
 
@@ -544,9 +972,8 @@ function renderStudyCompanion(talks) {
           return;
         }
 
-        wordCounts[word] =
-          (wordCounts[word] || 0) + 1;
-
+        const normalizedWord = normalizationMap[word] || word;
+        wordCounts[normalizedWord] = (wordCounts[normalizedWord] || 0) + 1;
       });
     });
   });
@@ -557,16 +984,14 @@ function renderStudyCompanion(talks) {
         (a, b) =>
           b[1] - a[1]
       )
-      .slice(0, 8);
+      .slice(0, 12);
 
   const conferenceInfo = conferenceMetadata[recommendedConference[0]];
 
   studyCompanion.innerHTML = `
     <div class="study-companion-card">
 
-      <h3>
-        Study Companion
-      </h3>
+      <h3>Study Companion</h3>
 
       <div class="companion-grid">
 
@@ -587,12 +1012,12 @@ function renderStudyCompanion(talks) {
           <p class="companion-conference" data-year="${conferenceInfo.year}" data-month="${conferenceInfo.month}">${recommendedConference[0]}</p>
           <span>${recommendedConference[1]} matches</span>
         </div>
-        <div class="companion-item">
+        <div class="companion-item theme-companion">
           <h4>📚 Top Themes</h4>
           <div class="theme-list">
           ${topThemes.map(
     ([word]) =>
-      `<span class="theme-tag">${word}</span>`
+      `<span class="theme-tag">${formatTheme(word)}</span>`
   ).join("")}
         </div>
       </div>
@@ -668,15 +1093,14 @@ function renderStudyCompanion(talks) {
               Showing:
               <strong>${conferenceDate}</strong>
     
-              <button id="clearConferenceFilter">
-                Clear Filter
-              </button>
+              <button id="clearConferenceFilter">Clear Filter</button>
             </p>
           `;
 
         renderConferenceResults(sortTalks(filteredTalks));
         renderInsights(filteredTalks, conferenceDate);
         renderStudyCompanion(filteredTalks);
+        renderConferenceCompanion(filteredTalks, conferenceDate, searchInput.value.trim());
       }
     );
 
@@ -694,9 +1118,7 @@ function renderStudyCompanion(talks) {
         let fullTalk;
 
         if (talkCache[talkId]) {
-
           fullTalk = talkCache[talkId];
-
         }
         else {
 
@@ -707,15 +1129,7 @@ function renderStudyCompanion(talks) {
 
           fullTalk = await response.json();
           talkCache[talkId] = fullTalk;
-
         }
-
-        console.log(
-          currentTalkList.find(
-            talk =>
-              talk.talkId === talkId
-          )
-        );
 
         studyCompanionReading.innerHTML = `
         <div class="companion-reading-card">
@@ -749,6 +1163,106 @@ function renderStudyCompanion(talks) {
     );
 }
 
+function renderConferenceCompanion(talks, conferenceName, searchTopic
+) {
+  if (!talks.length) {
+    conferenceCompanion.innerHTML = "";
+    return;
+  }
+
+  const speakerCount = new Set(talks.map(talk => talk.speaker)).size;
+  const matchCount = talks.reduce((total, talk) => total + talk.matches.length, 0);
+  const wordCounts = {};
+
+  talks.forEach(talk => {
+    talk.matches.forEach(match => {
+
+      const words =
+        match.text
+          .toLowerCase()
+          .replace(
+            /[^a-z\s]/g,
+            ""
+          )
+          .split(/\s+/);
+
+      words.forEach(word => {
+
+        if (
+          word.length < 4 ||
+          stopWords.has(word)
+        ) {
+          return;
+        }
+
+        const normalizedWord = normalizationMap[word] || word;
+        wordCounts[normalizedWord] = (wordCounts[normalizedWord] || 0) + 1;
+      });
+    });
+  });
+
+  const topThemes =
+    Object.entries(wordCounts)
+      .sort(
+        (a, b) =>
+          b[1] - a[1]
+      )
+      .slice(0, 10);
+
+  const insightThemes =
+    topThemes
+      .slice(0, 4)
+      .map(
+        ([word]) => word
+      );
+
+  const displayThemes = insightThemes.map(theme => formatTheme(theme));
+
+  const conferenceInsight =
+    displayThemes.length > 1
+      ? `${displayThemes.slice(0, -1).join(", ")} and ${displayThemes.at(-1)}`
+      : displayThemes[0];
+
+  conferenceCompanion.innerHTML = `
+    <div class="conference-companion-card">
+
+      <h3>Conference Companion</h3>
+      <div class="conference-overview">
+        <h4>${conferenceName}</h4>
+        <p class="conference-topic">
+        Search Topic: <strong>${searchTopic}</strong></p>
+
+        <p>
+          ${talks.length} talks ·
+          ${speakerCount} speakers ·
+          ${matchCount} topic matches found
+        </p>
+      </div>
+      <div class="conference-themes">
+      <div class="conference-insight">
+
+        <h4>Conference Insight</h4>
+        <p>
+            The strongest recurring themes in the
+            <strong>${conferenceName}</strong>
+            conference were ${conferenceInsight}.</p>
+      </div>
+
+        <h4>Top Themes</h4>
+        <div class="theme-list">
+
+        ${topThemes.map(([word, count]) => `
+              <span class="theme-tag">
+                ${formatTheme(word)}
+                (${count})
+              </span>`).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+
+}
+
 function renderInsights(talks, label) {
 
   const talkCount = talks.length;
@@ -764,18 +1278,12 @@ function renderInsights(talks, label) {
         ? `April ${talk.year}`
         : `October ${talk.year}`;
 
-    conferenceTotals[conferenceKey] =
-      (conferenceTotals[conferenceKey] || 0)
-      + talk.matches.length;
-
+    conferenceTotals[conferenceKey] = (conferenceTotals[conferenceKey] || 0) + talk.matches.length;
   });
 
   const mostRelevantConference =
     Object.entries(conferenceTotals)
-      .sort(
-        (a, b) =>
-          b[1] - a[1]
-      )[0];
+      .sort((a, b) => b[1] - a[1])[0];
 
   insightResults.innerHTML = `
       <h3>Insight Summary</h3>
@@ -789,30 +1297,18 @@ function renderInsights(talks, label) {
         <div class="insight-metrics">
     
           <div class="metric-card">
-            <div class="metric-number">
-              ${talkCount}
-            </div>
-            <div class="metric-label">
-              Talks Found
-            </div>
+            <div class="metric-number">${talkCount}</div>
+            <div class="metric-label">Talks Found</div>
           </div>
     
           <div class="metric-card">
-            <div class="metric-number">
-              ${paragraphCount}
-            </div>
-            <div class="metric-label">
-              Paragraph Matches
-            </div>
+            <div class="metric-number">${paragraphCount}</div>
+            <div class="metric-label">Paragraph Matches</div>
           </div>
     
           <div class="metric-card">
-            <div class="metric-number">
-              ${speakerCount}
-            </div>
-            <div class="metric-label">
-              Speakers Found
-            </div>
+            <div class="metric-number">${speakerCount}</div>
+            <div class="metric-label">Speakers Found</div>
           </div>
     
         </div>
@@ -836,7 +1332,16 @@ function renderInsights(talks, label) {
     `;
 }
 
+
+function clearConferenceExplorer() {
+
+  conferenceExplorerResults.innerHTML = "";
+  conferenceExplorerReading.innerHTML = "";
+}
+
 export async function searchConference() {
+
+  clearConferenceExplorer();
 
   const searchTerm = searchInput.value.trim();
   localStorage.setItem("lastConferenceSearch", searchTerm);
@@ -869,7 +1374,6 @@ export async function searchConference() {
     const firstData = await firstResponse.json();
     const total = firstData.total;
     let allResults = [...firstData.results];
-    console.log("Total Matches:", total); // To be removed when completed
 
     // Get remaining pages (for operations, it should be offset < total, but for troubleshooting, set total = 500 or 100 for faster pulls)
     for (let offset = limit; offset < total; offset += limit) {
@@ -880,7 +1384,6 @@ export async function searchConference() {
 
       const data = await response.json();
       allResults.push(...data.results);
-      console.table(allResults.slice(0, 10));
       const percent = Math.round((allResults.length / total) * 100);
       let loadingMessage = "Searching Conference Talks...";
 
@@ -901,7 +1404,6 @@ export async function searchConference() {
     </div>`;
     }
 
-    console.log("Final Result Count:", allResults.length); // This line to be removed when functional
     const talks = {};
     allResults.forEach(result => {
 
@@ -928,9 +1430,7 @@ export async function searchConference() {
     renderStudyCompanion(talkList);
     const speakerCounts = {};
 
-    talkList.forEach(talk => {
-      const speaker = talk.speaker;
-      speakerCounts[speaker] = (speakerCounts[speaker] || 0) + 1;
+    talkList.forEach(talk => {const speaker = talk.speaker; speakerCounts[speaker] = (speakerCounts[speaker] || 0) + 1;
     });
 
     const sortedSpeakers =
@@ -948,9 +1448,7 @@ export async function searchConference() {
           <span class="count">${count}</span></p>`;
       });
 
-    document
-      .querySelectorAll(".speaker-filter")
-      .forEach(item => {
+    document.querySelectorAll(".speaker-filter").forEach(item => {
 
         item.addEventListener(
           "click",
@@ -1006,8 +1504,6 @@ export async function searchConference() {
       Object.entries(decadeCounts)
         .sort((a, b) => b[1] - a[1]);
 
-    console.table(sortedDecades);
-
     decadeAnalytics.innerHTML = "";
 
     sortedDecades
@@ -1034,11 +1530,7 @@ export async function searchConference() {
                 Showing:
                 <strong>${decade}s</strong>
     
-                <button id="clearConferenceFilter">
-                  Clear Filter
-                </button>
-              </p>
-            `;
+                <button id="clearConferenceFilter">Clear Filter</button></p>`;
 
           const filteredTalks =
             currentTalkList.filter(

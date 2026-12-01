@@ -20,10 +20,15 @@ const studyCompanion = document.querySelector("#studyCompanion");
 const studyCompanionReading = document.querySelector("#studyCompanionReading");
 const conferenceCompanion = document.querySelector("#conferenceCompanion");
 
+const paginationControls = document.querySelector("#paginationControls");
+
 const talkCache = {};
 
 let currentTalkList = [];
 let currentDisplayedTalks = [];
+
+let currentPage = 1;
+const resultsPerPage = 25;
 
 for (
   let year = new Date().getFullYear();
@@ -56,6 +61,7 @@ async function analyzeConference() {
   conferenceCompanion.innerHTML = "";
   activeConferenceFilter.innerHTML = "";
   resultsSummary.innerHTML = "";
+  paginationControls.innerHTML = "";
 
   loadingStatus.innerHTML = `
   <div class="loading-card">
@@ -87,7 +93,7 @@ async function analyzeConference() {
     if (!response.ok) {
 
       console.warn(
-        "Skipping:",
+        "Skipping conference asset:",
         talk._id
       );
 
@@ -399,6 +405,7 @@ document
   .addEventListener(
     "change",
     () => {
+      currentPage = 1;
       renderConferenceResults(sortTalks(currentDisplayedTalks));
     }
   );
@@ -453,16 +460,32 @@ function renderResultsSummary(talks) {
 
 function renderConferenceResults(talks) {
 
+  const totalPages =
+    Math.ceil(
+      talks.length /
+      resultsPerPage
+    );
+  
   currentDisplayedTalks = talks;
   renderResultsSummary(talks);
   conferenceResults.innerHTML = "";
 
   // Limit displayed talks . . . change number in .slice(0, A) where A is the number displayed
+  
+  // talks
+  //   .slice(0, 25)
+  //   .forEach(talk => {
 
-  talks
-    .slice(0, 25)
-    .forEach(talk => {
+    const startIndex =
+      (currentPage - 1) * resultsPerPage;
 
+    const endIndex =
+      startIndex + resultsPerPage;
+
+    talks
+      .slice(startIndex, endIndex)
+      .forEach(talk => {
+    
       const conferenceDate =
         talk.month === 4
           ? `April ${talk.year}`
@@ -507,7 +530,64 @@ function renderConferenceResults(talks) {
             </button>
             <div class="full-talk-content" hidden></div>
         `;
-    });
+      });
+  
+  if (totalPages > 1) {
+    paginationControls.innerHTML = `
+      <button
+        id="previousPage"
+        ${currentPage === 1 ? "disabled" : ""}>
+        Previous
+      </button>
+    
+      <span>
+        Page ${currentPage}
+        of ${totalPages}
+      </span>
+    
+      <button
+        id="nextPage"
+        ${currentPage === totalPages
+        ? "disabled"
+        : ""}>
+        Next
+      </button>
+    `;
+  }
+
+  else {
+    paginationControls.innerHTML = "";
+  }
+  
+  document
+    .querySelector("#previousPage")
+    ?.addEventListener(
+      "click",
+      () => {
+
+        currentPage--;
+
+        renderConferenceResults(
+          currentDisplayedTalks
+        );
+
+      }
+    );
+
+  document
+    .querySelector("#nextPage")
+    ?.addEventListener(
+      "click",
+      () => {
+
+        currentPage++;
+
+        renderConferenceResults(
+          currentDisplayedTalks
+        );
+
+      }
+    );
 
   document.querySelectorAll(".match-toggle").forEach(button => {
 
@@ -627,6 +707,7 @@ function renderConferenceResults(talks) {
                   talk.speaker === speaker
               )
 
+          currentPage = 1;
           renderConferenceResults(sortTalks(filteredTalks));
           renderInsights(filteredTalks, speaker);
           renderStudyCompanion(filteredTalks);
@@ -639,12 +720,12 @@ function renderConferenceResults(talks) {
 
                 activeConferenceFilter.innerHTML = "";
                 insightResults.innerHTML = "";
+                currentPage = 1;
                 renderConferenceResults(sortTalks(currentTalkList));
               }
             );
         }
       );
-
     });
 
   document
@@ -684,6 +765,7 @@ function renderConferenceResults(talks) {
                 talk.month === month
             );
 
+          currentPage = 1;
           renderConferenceResults(sortTalks(filteredTalks));
           renderInsights(filteredTalks, conferenceDate);
           renderStudyCompanion(filteredTalks);
@@ -697,13 +779,13 @@ function renderConferenceResults(talks) {
 
                 activeConferenceFilter.innerHTML = "";
                 insightResults.innerHTML = "";
+                currentPage = 1;
                 renderConferenceResults(sortTalks(currentTalkList));
               }
             );
         }
       );
     });
-
 }
 
 // ============================
@@ -1050,6 +1132,7 @@ function renderStudyCompanion(talks) {
           <button id="clearConferenceFilter">Clear Filter</button></p>
       `;
 
+        currentPage = 1;
         renderConferenceResults(sortTalks(filteredTalks));
         renderInsights(filteredTalks, speaker);
         renderStudyCompanion(filteredTalks);
@@ -1097,6 +1180,7 @@ function renderStudyCompanion(talks) {
             </p>
           `;
 
+        currentPage = 1;
         renderConferenceResults(sortTalks(filteredTalks));
         renderInsights(filteredTalks, conferenceDate);
         renderStudyCompanion(filteredTalks);
@@ -1163,8 +1247,7 @@ function renderStudyCompanion(talks) {
     );
 }
 
-function renderConferenceCompanion(talks, conferenceName, searchTopic
-) {
+function renderConferenceCompanion(talks, conferenceName, searchTopic) {
   if (!talks.length) {
     conferenceCompanion.innerHTML = "";
     return;
@@ -1426,6 +1509,7 @@ export async function searchConference() {
     const talkList = Object.values(talks);
     currentTalkList = talkList;
     loadingStatus.innerHTML = "";
+    currentPage = 1;
     renderConferenceResults(sortTalks(talkList));
     renderStudyCompanion(talkList);
     const speakerCounts = {};
@@ -1467,6 +1551,7 @@ export async function searchConference() {
                     talk.speaker === speaker
                 )
 
+            currentPage = 1;
             renderConferenceResults(sortTalks(filteredTalks));
             renderInsights(filteredTalks, speaker);
             renderStudyCompanion(filteredTalks);
@@ -1479,6 +1564,7 @@ export async function searchConference() {
 
                   activeConferenceFilter.innerHTML = "";
                   insightResults.innerHTML = "";
+                  currentPage = 1;
                   renderConferenceResults(sortTalks(currentTalkList));
                 }
               );
@@ -1539,6 +1625,7 @@ export async function searchConference() {
                 === decade
             );
 
+          currentPage = 1;
           renderConferenceResults(sortTalks(filteredTalks));
           renderInsights(filteredTalks, `${decade}s`);
           renderStudyCompanion(filteredTalks);
@@ -1551,6 +1638,7 @@ export async function searchConference() {
 
                 activeConferenceFilter.innerHTML = "";
                 insightResults.innerHTML = "";
+                currentPage = 1;
                 renderConferenceResults(sortTalks(currentTalkList));
               }
             );
