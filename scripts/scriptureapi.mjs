@@ -16,6 +16,10 @@ searchScripture.value = localStorage.getItem("lastScriptureSearch") || "";
 
 let currentScriptureList = [];
 
+// ==========================================
+// Scripture Result Rendering
+// ==========================================
+
 function renderScriptureResults(results) {
 
   scriptureResults.innerHTML = "";
@@ -40,13 +44,16 @@ function renderScriptureResults(results) {
 
 }
 
+// ==========================================
+// Scripture Reference Lookup
+// ==========================================
+
 export async function lookupVerse() {
 
   volumeAnalytics.innerHTML = "";
   bookAnalytics.innerHTML = "";
   termAnalytics.innerHTML = "";
   scriptureResults.innerHTML = "";
-  // activeScriptureFilter.innerHTML = "";
 
 
   const reference = lookupScripture.value.trim();
@@ -70,7 +77,6 @@ export async function lookupVerse() {
 
     const {book, chapter, startVerse, endVerse} = parsed;
 
-    // let combinedText = "";
     let combinedHtml = "";
 
     for (
@@ -86,14 +92,12 @@ export async function lookupVerse() {
 
       const data = await response.json();
 
-      // combinedText += `${data.reference}\n` + `${data.text}\n\n`;
       combinedHtml += `<div class="verse-entry">
       <strong>${data.reference}</strong><br>
       ${data.text}<br><br>`;
 
     }
 
-    // verseResults.textContent = combinedText;
     verseResults.innerHTML = combinedHtml;
 
   }
@@ -109,12 +113,15 @@ function formatBookDisplay(book) {
 
   const displayMap = {
     "Doctrine and Covenants": "D&C",
-    "Doctrine and Covenants": "D&C",
     "Pearl of Great Price": "PGP"
   };
 
   return displayMap[book] || book;
 }
+
+// ==========================================
+// Scripture Topic Search
+// ==========================================
 
 export async function searchScriptures() {
 
@@ -156,11 +163,6 @@ export async function searchScriptures() {
 
     let allResults = [...firstData.results];
 
-    console.log(
-      "Total Matches:",
-      total
-    );
-
     // ==========================================
     // Remaining Pages
     // ==========================================
@@ -184,8 +186,6 @@ export async function searchScriptures() {
 
     currentScriptureList = allResults;
 
-    console.log(allResults[0]);
-
     // ==========================================
     // Book Analytics
     // ==========================================
@@ -196,19 +196,6 @@ export async function searchScriptures() {
         const book = normalizeScriptureBook(result.book);
 
         const volume = classifyVolume(book);
-
-        if (volume === "Unknown") {
-
-          console.log(
-            "Unknown Classification",
-            {
-              original: result.book,
-              normalized: book,
-              volume
-            }
-          );
-
-        }
 
         bookCounts[book] =
           (bookCounts[book] || 0) + 1;
@@ -233,7 +220,11 @@ export async function searchScriptures() {
           <span class="count">${count}</span></p>`;
       });
 
-    const sortedBooks = Object.entries(bookCounts).sort((a, b) => b[1] - a[1]);
+    const sortedBooks =
+      Object.entries(bookCounts)
+        .sort(
+          (a, b) => b[1] - a[1]
+        );
 
     sortedBooks
       .slice(0, 5)
@@ -315,11 +306,6 @@ export async function searchScriptures() {
     // ==========================================
     // Word Frequency Analytics
     // ==========================================
-
-    console.log(
-      "Word Frequency:",
-      firstData.wordFrequency
-    );
 
     if (
       firstData.wordFrequency &&

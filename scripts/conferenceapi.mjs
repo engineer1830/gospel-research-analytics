@@ -48,7 +48,11 @@ analyzeConferenceButton
   ?.addEventListener(
     "click",
     analyzeConference
-  );
+);
+  
+// ============================
+// Conference Explorer
+// ============================
 
 async function analyzeConference() {
 
@@ -410,6 +414,10 @@ document
     }
   );
 
+// ============================
+// Conference Result Summary
+// ============================
+
 function renderResultsSummary(talks) {
 
   const sortOption = document.querySelector("#sortOption").value;
@@ -458,6 +466,10 @@ function renderResultsSummary(talks) {
     `;
 }
 
+// ============================
+// Conference Result Rendering
+// ============================
+
 function renderConferenceResults(talks) {
 
   const totalPages =
@@ -469,12 +481,6 @@ function renderConferenceResults(talks) {
   currentDisplayedTalks = talks;
   renderResultsSummary(talks);
   conferenceResults.innerHTML = "";
-
-  // Limit displayed talks . . . change number in .slice(0, A) where A is the number displayed
-  
-  // talks
-  //   .slice(0, 25)
-  //   .forEach(talk => {
 
     const startIndex =
       (currentPage - 1) * resultsPerPage;
@@ -565,7 +571,11 @@ function renderConferenceResults(talks) {
       "click",
       () => {
 
-        currentPage--;
+        currentPage =
+          Math.min(
+            totalPages,
+            currentPage + 1
+          );
 
         renderConferenceResults(
           currentDisplayedTalks
@@ -580,7 +590,11 @@ function renderConferenceResults(talks) {
       "click",
       () => {
 
-        currentPage++;
+        currentPage =
+          Math.min(
+            totalPages,
+            currentPage + 1
+          );
 
         renderConferenceResults(
           currentDisplayedTalks
@@ -974,6 +988,10 @@ function formatTheme(theme) {
   );
 }
 
+// ============================
+// Study Companion
+// ============================
+
 function renderStudyCompanion(talks) {
 
   const wordCounts = {};
@@ -1247,6 +1265,10 @@ function renderStudyCompanion(talks) {
     );
 }
 
+// ============================
+// Conference Companion
+// ============================
+
 function renderConferenceCompanion(talks, conferenceName, searchTopic) {
   if (!talks.length) {
     conferenceCompanion.innerHTML = "";
@@ -1346,6 +1368,10 @@ function renderConferenceCompanion(talks, conferenceName, searchTopic) {
 
 }
 
+// ============================
+// Insight Generation
+// ============================
+
 function renderInsights(talks, label) {
 
   const talkCount = talks.length;
@@ -1421,6 +1447,10 @@ function clearConferenceExplorer() {
   conferenceExplorerResults.innerHTML = "";
   conferenceExplorerReading.innerHTML = "";
 }
+
+// ============================
+// Conference Topic Search
+// ============================
 
 export async function searchConference() {
 
